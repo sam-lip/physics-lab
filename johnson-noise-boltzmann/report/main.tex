@@ -1,0 +1,290 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{tikz}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[all]{hypcap}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{Experiment 06\\ Thermal Noise and Measurement of the Boltzmann Constant}
+\author{Group 01A \\ Samuele Lippi}
+\date{December 3, 2026}
+
+\begin{document}
+
+\maketitle
+
+% ============================================================================
+\section*{Aim of the Experiment}
+% ============================================================================
+
+The aim of this experiment is the experimental verification of the Johnson--Nyquist relation for thermal noise in electrical conductors and the resulting measurement of the Boltzmann constant $k_B$. The work is divided into two main parts: first, the frequency response of the individual stages of the amplification chain (instrumentation pre-amplifier, active band-pass filter, and post-amplifier) and the linearity of the RMS-to-DC converter are characterized; second, the RMS noise voltage $V_{\text{RMS}}$ is measured as a function of the input resistance $R$, and $k_B$ is extracted via a weighted linear fit of $V_{\text{RMS}}^2$ versus $R$.
+
+% ============================================================================
+\section{Measurement of the Amplifier Gain}
+% ============================================================================
+
+The circuit under test (schematic shown in Figure~\ref{fig:schema_circuito}) is pre-assembled on a circuit board housed inside a metal shielding box to minimize induced electromagnetic interference, and is divided into four functional blocks separated by three removable jumpers ($J_1$, $J_2$, $J_3$). The dual power supply is provided by a Digilent Analog Discovery 2 (AD2) with voltages $V_{CC} = +5\,\text{V}$ and $V_{EE} = -5\,\text{V}$, locally filtered on the board.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{circuit_scheme.jpeg}
+    \caption{Complete circuit schematic of the thermal-noise amplifier, divided into four functional blocks (INA114 pre-amplifier, band-pass filter, post-amplifier, and AD736 RMS-to-DC converter) separated by jumpers $J_1$, $J_2$, and $J_3$.}
+    \label{fig:schema_circuito}
+\end{figure}
+
+Because the overall mid-band gain of the chain is very high ($\approx 1.7 \times 10^5$), characterizing each block without saturating it requires an external resistive voltage divider made of nominal $10\,\text{k}\Omega$ and $100\,\Omega$ resistors ($1\%$ tolerance). From the measured resistance values ($R_a = 9.90\,\text{k}\Omega$ and $R_b = 101\,\Omega$), the effective attenuation factor is $P = 1 + R_a/R_b = (99 \pm 1)$, corresponding in decibels to:
+\begin{equation}
+    P_{\text{dB}} = 20\log_{10}(P) = (39.91 \pm 0.09)\,\text{dB}, \qquad \text{with } \sigma_{P_{\text{dB}}} = \frac{20}{\ln 10}\,\frac{\sigma_P}{P}.
+\end{equation}
+The true gain of each stage in decibels is obtained by adding $P_{\text{dB}}$ to the gain measured by the \emph{Network Analyzer} ($G_{\text{dB}} = G_{\text{meas,dB}} + P_{\text{dB}}$), propagating the uncertainties in quadrature ($\sigma_{G_{\text{dB}}} = \sqrt{\sigma_{G_{\text{meas,dB}}}^2 + \sigma_{P_{\text{dB}}}^2}$). The corresponding linear gain is $A = 10^{G_{\text{dB}}/20}$, with uncertainty $\sigma_A = A\,(\ln 10 / 20)\,\sigma_{G_{\text{dB}}}$.
+
+For all Bode magnitude acquisitions (Sections~\ref{sec:pre}--\ref{sec:post}), performed with no test resistor connected at the input, the WaveForms \emph{Network Analyzer} was configured with identical sweep parameters: frequency range from $100\,\text{Hz}$ to $100\,\text{kHz}$, input amplitude $V_{\text{in}} = 1\,\text{V}$ (upstream of the divider, where reference Channel 1 is connected), and $500\,\text{points/decade}$ ($1501$ points total). Using the same frequency grid allows combining the three stage gains bin by bin when computing the bandwidth integral. Cutoff frequencies were determined at the $-3\,\text{dB}$ points relative to the mid-band gain.
+
+% ----------------------------------------------------------------------------
+\subsection{Pre-amplifier (INA114)}
+\label{sec:pre}
+% ----------------------------------------------------------------------------
+
+The output of the voltage divider was connected to the non-inverting input of the pre-amplifier (pin 3 of the INA114), pin 2 was grounded, and the output was probed at pin 6 (jumper $J_1$). With $R_{\text{gain}} = 1\,\text{k}\Omega$, the theoretical mid-band gain is:
+\begin{equation}
+    A_{\text{pre}}^0 = 1 + 2k = 1 + 2\,\frac{25\,\text{k}\Omega}{R_{\text{gain}}} = 51 \quad (34.15\,\text{dB}).
+\end{equation}
+
+The acquired Bode magnitude plot is shown in Figure~\ref{fig:bode_pre}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{bode_preamp.png}
+    \caption{Bode magnitude plot of the pre-amplifier (INA114) acquired between $100\,\text{Hz}$ and $100\,\text{kHz}$ ($500\,\text{pts/dec}$), with the $1/99$ input voltage divider.}
+    \label{fig:bode_pre}
+\end{figure}
+
+The experimental curve exhibits the typical first-order low-pass profile, with flat response at low frequency and an asymptotic roll-off of about $-20\,\text{dB/dec}$ at high frequency:
+\begin{equation}
+    |A_{\text{pre}}(f)| = \frac{A_{\text{pre}}^0}{\sqrt{1 + (f / f_{\text{pre}})^2}}.
+\end{equation}
+From the measured mid-band gain (including the divider), $G_{\text{pre,meas}} = (-5.81 \pm 0.06)\,\text{dB}$, adding $P_{\text{dB}} = (39.91 \pm 0.09)\,\text{dB}$ yields the effective gain and upper $-3\,\text{dB}$ cutoff frequency:
+\begin{align*}
+    G_{\text{pre}}^0 &= (-5.81 \pm 0.06)\,\text{dB} + (39.91 \pm 0.09)\,\text{dB} = (34.10 \pm 0.11)\,\text{dB} \implies A_{\text{pre,meas}}^0 = (50.7 \pm 0.6), \\
+    f_{\text{pre,meas}} &= (35.94 \pm 0.08)\,\text{kHz}.
+\end{align*}
+The measured gain is fully compatible with the expected value $A_{\text{pre}}^0 = 51$ (within $0.5\,\sigma$). The resulting gain--bandwidth product, $\text{GBW}_{\text{pre}} = A_{\text{pre,meas}}^0 \cdot f_{\text{pre,meas}} = (1.82 \pm 0.02)\,\text{MHz}$, is consistent with the typical characteristics of the INA114 (whose datasheet quotes a bandwidth on the order of $1\,\text{MHz}$ at high gains, subject to unit-to-unit variation).
+
+% ----------------------------------------------------------------------------
+\subsection{Band-pass Filter (AD708)}
+\label{sec:bp}
+% ----------------------------------------------------------------------------
+
+After disconnecting jumper $J_1$, the divider output was routed to the input of the second block and the output was probed at jumper $J_2$. This block consists of an inverting stage ($R_1 = 4.7\,\text{k}\Omega$, $R_2 = 68\,\text{k}\Omega$, nominal gain $|A_{\text{inv}}| = R_2/R_1 \approx 14.47$) followed by a multiple-feedback active band-pass filter ($R_3 = 2.7\,\text{k}\Omega$, $R_4 = 120\,\Omega$, $R_5 = 47\,\text{k}\Omega$, $C_1 = C_2 = C = 10\,\text{nF}$). Assuming ideal op-amps and setting $R_{34} = R_3 \parallel R_4 \approx 114.9\,\Omega$, the expected theoretical parameters are:
+\begin{align}
+    A_{\text{BP}}^0 &= \frac{R_2}{R_1}\cdot\frac{R_5}{2 R_3} \approx 125.9 \quad (42.00\,\text{dB}), \\
+    f_{\text{BP}} &= \frac{1}{2\pi \sqrt{R_{34} R_5}\,C} \approx 6.85\,\text{kHz}, \\
+    \Delta f &= \frac{1}{\pi R_5 C} \approx 677\,\text{Hz}, \\
+    Q &= \frac{f_{\text{BP}}}{\Delta f} = \frac{1}{2}\sqrt{\frac{R_5}{R_{34}}} \approx 10.1.
+\end{align}
+
+The acquired Bode magnitude plot is shown in Figure~\ref{fig:bode_bp}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{bode_passband.png}
+    \caption{Bode magnitude plot of the band-pass filter block acquired between $100\,\text{Hz}$ and $100\,\text{kHz}$ ($500\,\text{pts/dec}$), with the $1/99$ input voltage divider.}
+    \label{fig:bode_bp}
+\end{figure}
+
+The response follows the expected band-pass profile:
+\begin{equation}
+    |A_{\text{BP}}(f)| = \frac{A_{\text{BP}}^0}{\sqrt{1 + Q^2 (f/f_{\text{BP}} - f_{\text{BP}}/f)^2}}.
+\end{equation}
+From the measured peak gain (with divider), $G_{\text{BP,meas}} = (-0.90 \pm 0.06)\,\text{dB}$, adding $(39.91 \pm 0.09)\,\text{dB}$ and extracting the center frequency, $-3\,\text{dB}$ cutoff frequencies ($f_1$ and $f_2$), bandwidth $\Delta f = f_2 - f_1$, and quality factor $Q = f_{\text{BP}}/\Delta f$, one obtains:
+\begin{align*}
+    G_{\text{BP}}^0 &= (-0.90 \pm 0.06)\,\text{dB} + (39.91 \pm 0.09)\,\text{dB} = (39.01 \pm 0.11)\,\text{dB} \implies A_{\text{BP,meas}}^0 = (89.3 \pm 1.1), \\
+    f_{\text{BP,meas}} &= (6.26 \pm 0.02)\,\text{kHz}, \qquad f_1 = (5.89 \pm 0.02)\,\text{kHz}, \qquad f_2 = (6.62 \pm 0.02)\,\text{kHz}, \\
+    \Delta f_{\text{meas}} &= (0.73 \pm 0.03)\,\text{kHz} = (730 \pm 30)\,\text{Hz}, \qquad Q_{\text{meas}} = (8.6 \pm 0.3).
+\end{align*}
+The measured gain, center frequency, and quality factor are lower than the ideal estimates. This discrepancy is expected and is mainly caused by the finite gain--bandwidth product of the AD708 op-amp ($\text{GBW} \approx 0.9\,\text{MHz}$), which around $6.3\,\text{kHz}$ provides a limited open-loop gain ($A_{\text{OL}} \approx 140$, comparable to $2Q^2 \approx 200$), depressing both the resonance peak and $Q$, together with component tolerances and possible mismatches between $C_1$ and $C_2$.
+
+% ----------------------------------------------------------------------------
+\subsection{Post-amplifier (AD708)}
+\label{sec:post}
+% ----------------------------------------------------------------------------
+
+After disconnecting jumper $J_2$, the divider output was connected to the input of the third block (a non-inverting stage with $R_6 = 1\,\text{k}\Omega$ and $R_7 = 33\,\text{k}\Omega$, followed by a voltage follower) and the output was probed at jumper $J_3$. The theoretical mid-band gain is:
+\begin{equation}
+    A_{\text{post}}^0 = 1 + \frac{R_7}{R_6} = 34 \quad (30.63\,\text{dB}).
+\end{equation}
+
+The acquired Bode magnitude plot is shown in Figure~\ref{fig:bode_post}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{bode_postamp.png}
+    \caption{Bode magnitude plot of the post-amplifier (AD708) acquired between $100\,\text{Hz}$ and $100\,\text{kHz}$ ($500\,\text{pts/dec}$), with the $1/99$ input voltage divider.}
+    \label{fig:bode_post}
+\end{figure}
+
+This stage also displays the typical first-order low-pass response $|A_{\text{post}}(f)| = A_{\text{post}}^0 / \sqrt{1 + (f/f_{\text{post}})^2}$. From the measured gain with divider $G_{\text{post,meas}} = (-9.24 \pm 0.06)\,\text{dB}$, adding $(39.91 \pm 0.09)\,\text{dB}$ gives:
+\begin{align*}
+    G_{\text{post}}^0 &= (-9.24 \pm 0.06)\,\text{dB} + (39.91 \pm 0.09)\,\text{dB} = (30.67 \pm 0.11)\,\text{dB} \implies A_{\text{post,meas}}^0 = (34.2 \pm 0.4), \\
+    f_{\text{post,meas}} &= (18.18 \pm 0.04)\,\text{kHz}.
+\end{align*}
+The gain is fully compatible with the nominal value of $34$ (within $0.5\,\sigma$), while the gain--bandwidth product $\text{GBW}_{\text{post}} = A_{\text{post,meas}}^0 \cdot f_{\text{post,meas}} = (0.622 \pm 0.008)\,\text{MHz}$ is in good agreement with the typical specification of the AD708 ($\approx 0.9\,\text{MHz}$).
+
+% ----------------------------------------------------------------------------
+\subsection{Summary of Stages and Bandwidth Integral}
+% ----------------------------------------------------------------------------
+
+Table~\ref{tab:blocchi} summarizes the characteristic parameters measured for the three amplification stages compared against the ideal theoretical expectations.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of gain and bandwidth parameters for the three amplification stages.}
+\label{tab:blocchi}
+\vspace{0.3em}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Block} & \textbf{Parameter} & \textbf{Measured value} & \textbf{Expected value} \\
+\midrule
+Pre-amplifier & $A_{\text{pre}}^0$ & $(50.7 \pm 0.6)$ & $51$ \\
+              & $f_{\text{pre}}$ (kHz) & $(35.94 \pm 0.08)$ & $\approx 20\text{--}30$ \\
+\midrule
+Band-pass filter & $A_{\text{BP}}^0$ & $(89.3 \pm 1.1)$ & $125.9$ \\
+                 & $f_{\text{BP}}$ (kHz) & $(6.26 \pm 0.02)$ & $6.85$ \\
+                 & $\Delta f$ (Hz) & $(730 \pm 30)$ & $677$ \\
+                 & $Q$ & $(8.6 \pm 0.3)$ & $10.1$ \\
+\midrule
+Post-amplifier & $A_{\text{post}}^0$ & $(34.2 \pm 0.4)$ & $34$ \\
+               & $f_{\text{post}}$ (kHz) & $(18.18 \pm 0.04)$ & $\approx 26$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+By combining the three acquisition files bin by bin (after correcting each stage for the divider factor $P$), the total gain $A(f_i) = A_{\text{pre}}(f_i)\,A_{\text{BP}}(f_i)\,A_{\text{post}}(f_i)$ was obtained; its profile is shown in Figure~\ref{fig:guadagno_totale} alongside the individual stage curves. The total gain reaches a maximum of $1.45 \times 10^5$ ($103.21\,\text{dB}$).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{total_gain.pdf}
+    \caption{Bode magnitude plots of the three individual stages (corrected for the voltage divider attenuation) and of the overall gain $A(f) = A_{\text{pre}}(f)\,A_{\text{BP}}(f)\,A_{\text{post}}(f)$ over the $100\,\text{Hz}$--$100\,\text{kHz}$ range.}
+    \label{fig:guadagno_totale}
+\end{figure}
+
+From this curve, the integral of the squared gain magnitude over the passband was evaluated numerically (via the trapezoidal rule):
+\begin{equation}
+    I_A \equiv \int_0^{+\infty} |A(f)|^2\,df \simeq \sum_i |A(f_i)|^2\,\delta f_i = (2.29 \pm 0.14) \times 10^{13}\,\text{Hz},
+\end{equation}
+where $\delta f_i = f_i - f_{i-1}$ is the width of the $i$-th frequency bin. The uncertainty $\sigma_{I_A}$ is dominated by the propagation of the uncertainty on the voltage divider factor $P$: because the same physical divider was used for all three stages, its uncertainty is fully correlated across the chain, so $P$ enters the integral of $|A(f)|^2$ to the sixth power ($\sigma_{I_A}/I_A \simeq 6\,\sigma_P/P \approx 6\%$). This numerical value can be compared with the analytical estimate in the limit $f_{\text{BP}} \ll f_{\text{pre}}, f_{\text{post}}$:
+\begin{equation}
+    I_{A,\text{analytical}} = \frac{\pi}{2}\bigl(A_{\text{pre}}^0 A_{\text{BP}}^0 A_{\text{post}}^0\bigr)^2 \Delta f = (2.74 \pm 0.21) \times 10^{13}\,\text{Hz}.
+\end{equation}
+The slight overestimation of the analytical formula relative to the numerical integral (compatible within $\approx 1.8\,\sigma$) is expected, since the band-pass center frequency $f_{\text{BP}} = 6.26\,\text{kHz}$ is not negligible compared to the post-amplifier cutoff ($f_{\text{post}} = 18.18\,\text{kHz}$), which already attenuates $|A|^2$ by roughly $11\%$ at the peak (in addition to about $3\%$ from the pre-amplifier).
+
+% ----------------------------------------------------------------------------
+\subsection{RMS-to-DC Converter (AD736)}
+% ----------------------------------------------------------------------------
+
+After disconnecting jumper $J_3$ as well, a sinusoidal signal at frequency $f \approx 6\,\text{kHz}$ (close to the filter center frequency) was fed directly into the RMS-to-DC converter (AD736), and the DC output voltage was measured at pin 6 ($V_{\text{RMS}}$). Using the automated statistical measurements in WaveForms (\emph{Amplitude} at the input and \emph{Average} at the output), the conversion was verified at two input amplitudes ($100\,\text{mV}$ and $200\,\text{mV}$). Results are listed in Table~\ref{tab:rms_dc}.
+
+\begin{table}[htbp]
+\centering
+\caption{Linearity and conversion check of the RMS-to-DC converter (AD736) at $f \approx 6\,\text{kHz}$.}
+\label{tab:rms_dc}
+\vspace{0.3em}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{$V_{\text{in,amp}}$ (mV)} & \textbf{$V_{\text{in,rms}} = V_{\text{in,amp}}/\sqrt{2}$ (mV)} & \textbf{$V_{\text{out,DC}}$ (mV)} & \textbf{Ratio $V_{\text{out,DC}}/V_{\text{in,rms}}$} \\
+\midrule
+$(100 \pm 1)$ & $(70.7 \pm 0.7)$ & $(71.2 \pm 0.4)$ & $(1.007 \pm 0.012)$ \\
+$(200 \pm 1)$ & $(141.4 \pm 0.7)$ & $(142.0 \pm 0.7)$ & $(1.004 \pm 0.007)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In both cases the DC output scales proportionally with the input amplitude and the ratio $V_{\text{out,DC}}/V_{\text{in,rms}}$ is fully compatible with unity within experimental uncertainties, confirming proper operation of the AD736 converter.
+
+% ============================================================================
+\section{Thermal Noise and Measurement of the Boltzmann Constant}
+% ============================================================================
+
+Once the individual stages were characterized, the resistive divider was removed, the ground connection on pin 2 of the INA114 was disconnected, and all three jumpers ($J_1$, $J_2$, $J_3$) were reconnected, leaving the oscilloscope probe at the $V_{\text{RMS}}$ output. The $11$ test resistors (nominal $1\%$ tolerance), from a short-circuit jumper ($R = 0.00\,\text{k}\Omega$) up to $10.00\,\text{k}\Omega$, were inserted one at a time across the pre-amplifier input terminals (pins 2 and 3 of the INA114). The room temperature during data taking was $T = (292.2 \pm 1.0)\,\text{K}$.
+
+% ----------------------------------------------------------------------------
+\subsection{Dependence of $V_{\text{RMS}}$ on $R$}
+% ----------------------------------------------------------------------------
+
+For each resistor, the $V_{\text{RMS}}$ waveform was acquired over a $10\,\text{s}$ time window ($1\,\text{s/div}$), adjusting vertical scale and offset to optimize resolution. From the exported waveform, the best estimator was computed as the sample mean and its uncertainty as the standard error of the mean ($\sigma_{V_{\text{RMS}}} = s / \sqrt{N}$), yielding $\sigma_{V_{\text{RMS}}} = 0.0003\,\text{V}$ ($0.3\,\text{mV}$). The uncertainty on $V_{\text{RMS}}^2$ was propagated via $\sigma_{V_{\text{RMS}}^2} = 2 V_{\text{RMS}}\,\sigma_{V_{\text{RMS}}}$. Collected data are reported in Table~\ref{tab:dati_kb}.
+
+\begin{table}[htbp]
+\centering
+\caption{Measured output RMS voltage $V_{\text{RMS}}$ and its square $V_{\text{RMS}}^2$ as a function of the input resistance $R$.}
+\label{tab:dati_kb}
+\vspace{0.3em}
+\begin{tabular}{@{}rcc@{}}
+\toprule
+\textbf{$R$ ($\text{k}\Omega$)} & \textbf{$V_{\text{RMS}}$ (V)} & \textbf{$V_{\text{RMS}}^2$ ($10^{-3}\,\text{V}^2$)} \\
+\midrule
+$0.00$  & $(0.0503 \pm 0.0003)$ & $(2.52 \pm 0.03)$ \\
+$0.51$  & $(0.0522 \pm 0.0003)$ & $(2.72 \pm 0.03)$ \\
+$0.68$  & $(0.0527 \pm 0.0003)$ & $(2.78 \pm 0.03)$ \\
+$1.00$  & $(0.0542 \pm 0.0003)$ & $(2.94 \pm 0.03)$ \\
+$1.50$  & $(0.0559 \pm 0.0003)$ & $(3.12 \pm 0.03)$ \\
+$2.20$  & $(0.0576 \pm 0.0003)$ & $(3.32 \pm 0.04)$ \\
+$3.30$  & $(0.0606 \pm 0.0003)$ & $(3.67 \pm 0.04)$ \\
+$4.70$  & $(0.0651 \pm 0.0003)$ & $(4.24 \pm 0.04)$ \\
+$6.80$  & $(0.0697 \pm 0.0003)$ & $(4.86 \pm 0.04)$ \\
+$8.20$  & $(0.0741 \pm 0.0003)$ & $(5.48 \pm 0.04)$ \\
+$10.00$ & $(0.0787 \pm 0.0003)$ & $(6.19 \pm 0.05)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\subsection{Linear Fit and Estimate of $k_B$}
+% ----------------------------------------------------------------------------
+
+According to the Johnson--Nyquist relation, the mean-square voltage measured at the output of the amplification chain follows the linear model:
+\begin{equation}
+    V_{\text{RMS}}^2 = V_{0n}^2 + m \cdot R, \qquad \text{with } m = 4 k_B T \int_0^{+\infty} |A(f)|^2\,df = 4 k_B T I_A,
+    \label{eq:modello_fit}
+\end{equation}
+where $V_{0n}$ represents the intrinsic noise contribution of the amplifier at zero input resistance ($R = 0$).
+
+Figure~\ref{fig:fit_kb} shows $V_{\text{RMS}}^2$ plotted against $R$ together with a weighted linear least-squares fit, including the resistance uncertainty via the effective variance method $\sigma_{\text{eff}} = \sqrt{\sigma_{V^2}^2 + (m\,\sigma_R)^2}$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{nyquist_law.pdf}
+    \caption{Measured $V_{\text{RMS}}^2$ versus input resistance $R$ (top) with the linear best-fit line and corresponding residuals (bottom).}
+    \label{fig:fit_kb}
+\end{figure}
+
+The best-fit parameters are:
+\begin{align*}
+    V_{0n}^2 &= (2.541 \pm 0.020) \times 10^{-3}\,\text{V}^2 \quad \Longrightarrow \quad V_{0n} = (50.41 \pm 0.20)\,\text{mV}, \\
+    m &= (3.567 \pm 0.054) \times 10^{-7}\,\text{V}^2/\Omega, \\
+    \chi^2 / \text{ndof} &= 7.20 / 9 \quad (\chi^2_{\text{red}} = 0.80).
+\end{align*}
+The reduced chi-square $\chi^2_{\text{red}} = 0.80$ confirms excellent agreement between the experimental data and the linear dependence predicted by the Johnson--Nyquist law.
+
+Inverting Eq.~\eqref{eq:modello_fit} yields the experimental estimate of the Boltzmann constant:
+\begin{equation}
+    k_B = \frac{m}{4\,T\,I_A} = (1.334 \pm 0.083) \times 10^{-23}\,\text{J/K},
+\end{equation}
+where the relative uncertainty is obtained by adding in quadrature the contributions from $m$, $T$, and $I_A$ together with the oscilloscope ADC calibration systematic uncertainty ($0.5\%$):
+\begin{equation}
+    \frac{\sigma_{k_B}}{k_B} = \sqrt{\left(\frac{\sigma_m}{m}\right)^2 + \left(\frac{\sigma_T}{T}\right)^2 + \left(\frac{\sigma_{I_A}}{I_A}\right)^2 + \left(\frac{\sigma_{V,\text{sys}}}{V}\right)^2}.
+\end{equation}
+Comparing this result with the CODATA value $k_{B,\text{true}} = 1.380649 \times 10^{-23}\,\text{J/K}$ yields a compatibility of $0.56\,\sigma$, confirming excellent agreement with the theoretical Johnson--Nyquist prediction.
+
+\end{document}

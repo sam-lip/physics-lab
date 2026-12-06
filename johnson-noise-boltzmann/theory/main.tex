@@ -1,0 +1,744 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, margin=2.3cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24, 58, 110}
+\definecolor{accent}{RGB}{175, 45, 40}
+\definecolor{muted}{RGB}{95, 105, 120}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=primary,
+    pdftitle={Thermal (Johnson-Nyquist) Noise in Electrical Circuits},
+    pdfauthor={Physics Lab III Notes}
+}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% --- Header ---
+\begin{center}
+    {\color{muted}\small\textsc{Physics Lab III Course --- Electronics and Instrumentation}}\\[0.35em]
+    {\color{primary}\LARGE\bfseries Thermal (Johnson--Nyquist) Noise\\[0.15em] in Electrical Circuits}\\[0.5em]
+    
+\end{center}
+\vspace{0.2em}
+\noindent{\color{primary}\rule{\textwidth}{1.2pt}}
+\vspace{0.6em}
+
+\begin{abstract}
+\noindent These notes present the physical and experimental foundations of thermal noise in electrical conductors, known as Johnson or Johnson--Nyquist noise. Starting from a comparison between the microscopic and macroscopic viewpoints, Nyquist's derivation based on standing normal modes along a transmission line in thermal equilibrium is developed, leading to the white power spectral density formula and its quantum correction. The second part addresses the realistic computation of the root-mean-square (RMS) voltage under typical laboratory conditions and analyzes the complete amplification chain: the instrumentation differential pre-amplifier, the active multiple-feedback band-pass filter, and the non-inverting post-amplifier with output buffer.
+\end{abstract}
+
+\tableofcontents
+\vspace{0.8em}
+
+% ============================================================================
+\section{Introduction: Microscopic and Macroscopic Viewpoints}
+% ============================================================================
+
+\textbf{Thermal noise} (also referred to as \emph{Johnson} or \emph{Johnson--Nyquist noise}) is a fundamental physical phenomenon present in any electrical conductor at absolute temperature $T > 0$. It was first observed experimentally in \textbf{1927} by John B. Johnson at Bell Laboratories and explained theoretically in \textbf{1928} by Harry Nyquist using statistical thermodynamics arguments.
+
+Consider an isolated resistor of resistance $R$ with no external potential difference applied across its terminals. Because the applied macroscopic electric field vanishes ($\vec{E} = 0$), there is no preferred direction for the drift motion of charge carriers, and the average current flowing through the conductor is zero:
+\begin{equation}
+    \vec{E} = 0 \quad \Longrightarrow \quad \langle I \rangle = 0.
+\end{equation}
+However, at thermal equilibrium at temperature $T$, the resistor is not electrically silent. The spontaneous fluctuations can be described from two complementary perspectives:
+
+\begin{itemize}
+    \item \textbf{Microscopic viewpoint:} free charge carriers inside the conductor undergo incessant, disordered thermal agitation (collisions with the crystal lattice), characterized by an average kinetic energy on the order of $k_B T$ (where $k_B \approx 1.381 \times 10^{-23}\,\text{J/K}$ is the Boltzmann constant). The continuous accelerations experienced by the carriers produce braking electromagnetic radiation (\emph{bremsstrahlung}). These local charge-density fluctuations generate a non-zero instantaneous voltage across the conductor terminals.
+    \item \textbf{Macroscopic viewpoint:} the same electromagnetic power radiated by the conductor at equilibrium can be interpreted as the power dissipated via the \textbf{Joule effect} if the resistor $R$ were traversed by a fluctuating current $I(t)$ with zero mean ($\langle I \rangle = 0$) and strictly positive mean square ($\langle I^2 \rangle > 0$):
+    \begin{equation}
+        \langle W \rangle = \langle R I^2 \rangle = R \langle I^2 \rangle > 0.
+    \end{equation}
+\end{itemize}
+
+\subsection{Review of Statistical Tools}
+
+To formalize the behavior of a random observable $x(t)$, it is described by a normalized probability density function $f(x,t)$:
+\begin{equation}
+    \int_{-\infty}^{+\infty} f(x,t)\,dx = 1.
+\end{equation}
+The fundamental statistical moments are:
+\begin{itemize}
+    \item \textbf{Mean (or expectation value):}
+    \begin{equation}
+        \langle x(t) \rangle = \int_{-\infty}^{+\infty} x \, f(x,t)\,dx.
+    \end{equation}
+    \item \textbf{Mean square:}
+    \begin{equation}
+        \langle x^2(t) \rangle = \int_{-\infty}^{+\infty} x^2 \, f(x,t)\,dx.
+    \end{equation}
+    \item \textbf{Variance:}
+    \begin{equation}
+        \sigma_x^2(t) = \int_{-\infty}^{+\infty} \bigl(x - \langle x \rangle\bigr)^2 f(x,t)\,dx = \langle x^2(t) \rangle - \langle x(t) \rangle^2.
+    \end{equation}
+\end{itemize}
+For thermal noise, since the quantity (current $I$ or voltage $V$) is stationary with zero mean ($\langle x \rangle = 0$), the variance coincides with the mean square:
+\begin{equation}
+    \sigma_x^2 = \langle x^2 \rangle \quad \Longrightarrow \quad x_{\text{rms}} = \sigma_x = \sqrt{\langle x^2 \rangle},
+\end{equation}
+where $x_{\text{rms}}$ denotes the \textbf{root-mean-square (RMS) value}, i.e., the quantity typically measured by laboratory instruments.
+
+% ============================================================================
+\section{Standing Vibration Modes and Nyquist's Argument}
+% ============================================================================
+
+To derive $\langle I^2 \rangle$ (and hence the noise voltage) analytically, Nyquist devised an elegant thought experiment grounded in the second law of thermodynamics.
+
+Consider an \textbf{isolated system} consisting of two identical resistors of resistance $R$, both kept at the same temperature $T$, placed in electrical (and thermal) contact through a lossless \textbf{transmission line} of length $L$ with matched characteristic impedance $Z_0 = R$ (Figure~\ref{fig:standing_waves}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+    % Upper and lower transmission line conductors
+    \draw[thick] (0, 2.2) -- (8, 2.2);
+    \draw[thick] (0, 0) -- (8, 0);
+
+    % Left resistor R
+    \draw[thick] (0, 2.2) -- (0, 1.65);
+    \draw[thick, fill=white] (-0.28, 0.55) rectangle (0.28, 1.65);
+    \draw[thick] (0, 0.55) -- (0, 0);
+    \node[left=0.35cm] at (0, 1.1) {\large $R$};
+
+    % Right resistor R
+    \draw[thick] (8, 2.2) -- (8, 1.65);
+    \draw[thick, fill=white] (7.72, 0.55) rectangle (8.28, 1.65);
+    \draw[thick] (8, 0.55) -- (8, 0);
+    \node[right=0.35cm] at (8, 1.1) {\large $R$};
+
+    % Boundary nodes
+    \filldraw[black] (0, 2.2) circle (2.2pt);
+    \filldraw[black] (8, 2.2) circle (2.2pt);
+
+    % Standing modes above the upper line
+    \draw[primary, very thick, domain=0:8, samples=80] plot (\x, {2.2 + 0.85*sin(180*\x/8)});
+    \node[primary, above] at (4, 3.05) {\small $n = 1 \; (\lambda = 2L)$};
+
+    \draw[accent, thick, dashed, domain=0:8, samples=80] plot (\x, {2.2 + 0.55*sin(360*\x/8)});
+    \node[accent, above left] at (2.1, 2.72) {\small $n = 2$};
+
+    \draw[teal, thick, dotted, domain=0:8, samples=100] plot (\x, {2.2 + 0.35*sin(540*\x/8)});
+    \node[teal, below] at (4, 1.82) {\small $n = 3$};
+
+    % Length L annotation
+    \draw[<->, >=Stealth, muted] (0, -0.45) -- (8, -0.45);
+    \node[below, muted] at (4, -0.45) {Transmission line length $L$};
+\end{tikzpicture}
+\caption{Nyquist's isolated system: two resistors $R$ at the same temperature $T$ connected by a transmission line of length $L$, showing the first three standing normal modes ($n = 1, 2, 3$).}
+\label{fig:standing_waves}
+\end{figure}
+
+Because the system is in thermal equilibrium, each resistor absorbs in every frequency interval as much electromagnetic power as it emits toward the other. Power transfer occurs via electromagnetic waves propagating along the line at velocity $c'$ (typically $c' \le c$, depending on the dielectric properties of the line).
+
+By imagining instantaneously short-circuiting the ends of the line (or imposing periodic/reflecting boundary conditions to count the degrees of freedom of the energy trapped on the line), the waves emitted by the two resistors interfere constructively to form \textbf{standing waves}. The \textbf{normal modes of oscillation} are all waves exhibiting nodes at the ends of the transmission line ($x = 0$ and $x = L$).
+
+The resonance condition requires the length $L$ to contain an integer number of half-wavelengths:
+\begin{equation}
+    L = n \frac{\lambda}{2}, \qquad \lambda = \frac{c'}{f}, \qquad n \in \mathbb{N} \setminus \{0\}.
+\end{equation}
+Solving for the mode frequency $f$ yields:
+\begin{equation}
+    L = \frac{n c'}{2f} \quad \Longleftrightarrow \quad f_n = \frac{n c'}{2L} = n f_0, \qquad \text{with } f_0 = \frac{c'}{2L} \text{ (fundamental frequency).}
+\end{equation}
+
+\subsection{Analogy with the Vibrating String}
+
+Mathematically, the electromagnetic normal modes on a line of length $L$ are completely analogous to the standing modes of a vibrating string fixed at both ends, governed by the one-dimensional d'Alembert wave equation:
+\begin{equation}
+    \frac{\partial^2 u}{\partial x^2} = \frac{1}{v^2}\frac{\partial^2 u}{\partial t^2}, \qquad u(0,t) = u(L,t) = 0,
+\end{equation}
+whose fundamental frequency is $f_0 = \frac{v}{2L} = \frac{1}{2L}\sqrt{\frac{\tau}{\mu}}$ (where $\tau$ is the mechanical tension and $\mu$ is the linear mass density of the string).
+
+\subsection{Mode Counting in a Bandwidth $\Delta f$}
+
+Inverting $f = \frac{n c'}{2L}$ to express the mode index $n$ as a function of frequency gives:
+\begin{equation}
+    n(f) = \frac{2L}{c'} f.
+\end{equation}
+In the limit of a sufficiently long line (closely spaced modes), the number $\Delta n$ of normal modes contained within a frequency interval $\Delta f$ is therefore:
+\begin{equation}
+    \Delta n = \frac{2L}{c'} \Delta f.
+    \label{eq:dn}
+\end{equation}
+
+% ============================================================================
+\section{Equilibrium Radiated Power, Nyquist Formula, and White Spectrum}
+% ============================================================================
+
+By the \textbf{equipartition theorem} of classical statistical mechanics, each electromagnetic normal mode (equivalent to a one-dimensional harmonic oscillator with two quadratic degrees of freedom: electric field energy and magnetic field energy) carries an average energy of:
+\begin{equation}
+    \langle E_{\text{mode}} \rangle = \frac{1}{2} k_B T + \frac{1}{2} k_B T = k_B T.
+\end{equation}
+
+Multiplying the average energy per mode by the number of modes $\Delta n$ from \eqref{eq:dn} gives the total electromagnetic energy stored on the line as standing waves within the frequency band $\Delta f$:
+\begin{equation}
+    \Delta E = k_B T \, \Delta n = k_B T \, \frac{2L}{c'} \Delta f.
+\end{equation}
+Since the two resistors are identical and at the same temperature, half of the energy on the line originates from each resistor. The energy $\Delta E_1$ emitted by a single resistor in the band $\Delta f$ is thus:
+\begin{equation}
+    \Delta E_1 = \frac{\Delta E}{2} = k_B T \, \frac{L}{c'} \Delta f.
+\end{equation}
+The transit time $\Delta t$ required for this energy, traveling at velocity $c'$, to cross the entire line of length $L$ from one resistor to the other is:
+\begin{equation}
+    \Delta t = \frac{L}{c'}.
+\end{equation}
+The \textbf{average power} radiated by each resistor (and fully absorbed by the other under impedance-matched conditions) is therefore independent of both $L$ and $c'$:
+\begin{equation}
+    \langle W \rangle = \frac{\Delta E_1}{\Delta t} = \frac{k_B T \frac{L}{c'} \Delta f}{\frac{L}{c'}} = k_B T \Delta f.
+    \label{eq:potenza_micro}
+\end{equation}
+
+\subsection{Microscopic vs. Macroscopic Model: The Nyquist Formula}
+
+Equating the thermal power from the microscopic model \eqref{eq:potenza_micro} to the average Joule power dissipated in the load resistor from the macroscopic model ($\langle W \rangle = R \langle I^2 \rangle$) immediately gives the mean-square current:
+\begin{equation}
+    \underbrace{k_B T \Delta f}_{\text{microscopic model}} = \underbrace{R \langle I^2 \rangle}_{\text{macroscopic model}} \quad \Longrightarrow \quad \langle I^2 \rangle = \frac{k_B T \Delta f}{R}.
+\end{equation}
+
+To represent the noise as a Th\'evenin equivalent voltage source (a random open-circuit e.m.f. $V$ in series with an ideal noiseless resistor $R$), note that in the closed loop formed by the two resistors $R$ in series, the current $I$ flows through a total resistance of $2R$. Thus the open-circuit voltage generated by a single resistor satisfies $V = 2 R I$:
+\begin{equation}
+    \langle V^2 \rangle = \langle (2RI)^2 \rangle = 4 R^2 \langle I^2 \rangle = 4 R^2 \frac{k_B T \Delta f}{R} = 4 R k_B T \Delta f.
+\end{equation}
+This celebrated result is the \textbf{Nyquist Theorem (or Formula)}:
+\begin{equation}
+    \boxed{\langle V^2 \rangle = 4 R k_B T \Delta f} \qquad \Longleftrightarrow \qquad V_{\text{rms}} = \sqrt{4 R k_B T \Delta f}.
+    \label{eq:nyquist}
+\end{equation}
+Equivalently, in the Norton representation (a noise current source $I_n$ in parallel with a noiseless resistor $R$), the mean-square short-circuit current is $\langle I_n^2 \rangle = \langle V^2 \rangle / R^2 = \frac{4 k_B T \Delta f}{R}$.
+
+\subsection{White Spectral Distribution and Quantum Deviation}
+
+Equation~\eqref{eq:nyquist} shows that the \textbf{power spectral density} of the noise voltage, defined as $S_V(f) = \frac{d\langle V^2 \rangle}{df}$, is independent of frequency:
+\begin{equation}
+    S_V(f) = 4 R k_B T \quad \left[\text{V}^2/\text{Hz}\right].
+\end{equation}
+A flat frequency spectrum is termed \textbf{white noise}, by analogy with white light containing all visible frequencies with equal intensity.
+
+However, a strictly flat spectrum extending to $f \to \infty$ would imply a divergent integrated power (\emph{ultraviolet catastrophe}). Quantum mechanics resolves this paradox: replacing classical equipartition $k_B T$ with the mean thermal energy of a quantum oscillator obeying \textbf{Bose--Einstein statistics} (Planck's formula) gives:
+\begin{equation}
+    \langle E(f) \rangle = \frac{hf}{\exp\!\left(\dfrac{hf}{k_B T}\right) - 1},
+\end{equation}
+where $h \approx 6.626 \times 10^{-34}\,\text{J}\cdot\text{s}$ is Planck's constant. The complete spectral density becomes:
+\begin{equation}
+    S_V(f) = 4 R \, \frac{hf}{\exp\!\left(\dfrac{hf}{k_B T}\right) - 1}.
+\end{equation}
+In the classical limit $hf \ll k_B T$, expanding the exponential to first order, $\exp(hf / k_B T) \approx 1 + \frac{hf}{k_B T}$, recovers the classical result exactly:
+\begin{equation}
+    \langle E(f) \rangle \simeq \frac{hf}{\left(1 + \frac{hf}{k_B T}\right) - 1} = k_B T \quad \Longrightarrow \quad S_V(f) \simeq 4 R k_B T.
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05]
+    % Axes
+    \draw[->, >=Stealth, thick] (0,0) -- (7.5,0) node[right] {$\dfrac{hf}{k_B T}$};
+    \draw[->, >=Stealth, thick] (0,0) -- (0,3.6) node[above] {$\dfrac{S_V(f)}{4 R k_B T}$};
+
+    % Light reference line
+    \draw[muted, dotted] (0,2.8) -- (7.0,2.8);
+    \node[left] at (0, 2.8) {$1$};
+    \node[left] at (0, 1.4) {$0.5$};
+    \draw[muted, thin] (-0.08, 1.4) -- (0.08, 1.4);
+
+    % x-axis ticks
+    \foreach \x/\lbl in {1/1, 2/2, 3/3, 4/4, 5/5, 6/6} {
+        \draw[thin] (\x, -0.08) -- (\x, 0.08);
+        \node[below] at (\x, -0.1) {\small \lbl};
+    }
+
+    % Classical limit (white noise)
+    \draw[accent, thick, dashed] (0, 2.8) -- (6.8, 2.8);
+    \node[accent, above] at (5.1, 2.85) {\small Classical limit (white noise)};
+
+    % Quantum Bose-Einstein curve
+    \draw[primary, very thick] (0, 2.8) -- plot[domain=0.05:6.5, samples=90] (\x, {2.8 * \x / (exp(\x) - 1)});
+    \node[primary, right] at (1.9, 1.55) {\small Bose--Einstein spectrum};
+
+    % Electronic circuits region annotation
+    \draw[<-, >=Stealth, teal, thick] (0.15, 2.72) -- (1.1, 0.75) node[below, align=center, teal] {\footnotesize Electronic circuits at $300\,\text{K}$\\[-0.2em]\footnotesize ($f \ll 6.25\,\text{THz}$)};
+\end{tikzpicture}
+\caption{Comparison between the classical power spectral density (flat white noise) and the quantum Bose--Einstein correction as a function of the dimensionless parameter $hf/(k_B T)$.}
+\label{fig:spectrum}
+\end{figure}
+
+At room temperature ($T = 300\,\text{K}$), the characteristic quantum cutoff frequency is:
+\begin{equation}
+    f_c = \frac{k_B T}{h} \approx \frac{4.14 \times 10^{-21}\,\text{J}}{6.63 \times 10^{-34}\,\text{J}\cdot\text{s}} \approx 6.25 \times 10^{12}\,\text{Hz} = 6.25\,\text{THz}.
+\end{equation}
+Because electronic circuits operate at frequencies vastly lower than the terahertz regime, the \textbf{white noise} approximation is excellent under all standard experimental conditions.
+
+% ============================================================================
+\section{Realistic RMS Calculation Under Typical Measurement Conditions}
+% ============================================================================
+
+Let us estimate the order of magnitude of the thermal noise RMS voltage using a reference example. Set:
+\begin{itemize}
+    \item $R = 1\,\text{M}\Omega = 10^6\,\Omega$,
+    \item $\Delta f = 10\,\text{MHz} = 10^7\,\text{Hz}$,
+    \item $T = 300\,\text{K} \implies k_B T \approx 25\,\text{meV} = 2.5 \times 10^{-2}\,\text{eV}$ (using $1\,\text{eV} = 1.6 \times 10^{-19}\,\text{J}$, we get $k_B T \approx 4.0 \times 10^{-21}\,\text{J}$; the more precise value $k_B T = 4.14 \times 10^{-21}\,\text{J}$ corresponds to $25.85\,\text{meV}$).
+\end{itemize}
+Substituting into Nyquist's formula \eqref{eq:nyquist}:
+\begin{align}
+    \langle V^2 \rangle &= 4 R k_B T \Delta f \nonumber \\
+    &= 4 \times 10^6\,\Omega \times \bigl(2.5 \times 10^{-2} \times 1.6 \times 10^{-19}\,\text{J}\bigr) \times 10^7\,\text{Hz} \nonumber \\
+    &= 1.6 \times 10^{-7}\,\text{V}^2 = 16 \times 10^{-8}\,\text{V}^2.
+\end{align}
+Taking the square root yields the RMS value:
+\begin{equation}
+    V_{\text{rms}} = \sigma_V = \sqrt{\langle V^2 \rangle} = 4 \times 10^{-4}\,\text{V} = 0.4\,\text{mV}.
+\end{equation}
+(Using $k_B T = 4.14 \times 10^{-21}\,\text{J}$ yields $V_{\text{rms}} \approx 0.407\,\text{mV}$.)
+
+\subsection{Typical Laboratory Orders of Magnitude}
+
+Practical laboratory measurements typically employ resistors in the range $R = 1\,\text{k}\Omega$--$10\,\text{k}\Omega$ and bandwidths on the order of $10\,\text{kHz}$--$100\,\text{kHz}$ (to mitigate parasitic capacitance effects and the finite bandwidth of operational amplifiers). Table~\ref{tab:rms_values} summarizes realistic values of the voltage noise spectral density $\sqrt{S_V} = \sqrt{4 R k_B T}$ and RMS voltage $V_{\text{rms}}$ at $T = 300\,\text{K}$ ($k_B T = 4.14 \times 10^{-21}\,\text{J}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Voltage noise spectral density and RMS values ($V_{\text{rms}}$) of thermal noise at $T = 300\,\text{K}$ for typical laboratory resistances and bandwidths.}
+\label{tab:rms_values}
+\vspace{0.3em}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+\textbf{Resistance $R$} & \textbf{$\sqrt{S_V}$ ($\text{nV}/\sqrt{\text{Hz}}$)} & \textbf{$V_{\text{rms}}$ ($\Delta f = 10\,\text{kHz}$)} & \textbf{$V_{\text{rms}}$ ($\Delta f = 100\,\text{kHz}$)} & \textbf{$V_{\text{rms}}$ ($\Delta f = 10\,\text{MHz}$)} \\
+\midrule
+$1\,\text{k}\Omega$   & $4.07$  & $0.41\,\mu\text{V}$ & $1.29\,\mu\text{V}$  & $12.9\,\mu\text{V}$ \\
+$10\,\text{k}\Omega$  & $12.9$  & $1.29\,\mu\text{V}$ & $4.07\,\mu\text{V}$  & $40.7\,\mu\text{V}$ \\
+$100\,\text{k}\Omega$ & $40.7$  & $4.07\,\mu\text{V}$ & $12.9\,\mu\text{V}$  & $129\,\mu\text{V}$ \\
+$1\,\text{M}\Omega$   & $129$   & $12.9\,\mu\text{V}$ & $40.7\,\mu\text{V}$  & $407\,\mu\text{V}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As Table~\ref{tab:rms_values} shows, for resistances between $1\,\text{k}\Omega$ and $10\,\text{k}\Omega$, the thermal noise signal is on the order of \textbf{microvolts} (or fractions of a microvolt), well below the direct sensitivity of a standard oscilloscope or multimeter. This dictates two key design choices for the measurement chain:
+\begin{enumerate}
+    \item \textbf{High multi-stage cascaded amplification:} raising microvolt signals to measurable levels (hundreds of millivolts or volts) requires overall gains of $10^4$--$10^5$. Because a single op-amp has a finite gain--bandwidth product (GBW), the total gain must be distributed across multiple cascaded stages.
+    \item \textbf{Band-pass (BP) filtering:} accurately defines the equivalent noise bandwidth $\Delta f$ while rejecting external interference:
+    \begin{itemize}
+        \item at \emph{low frequencies}, rejecting $50\,\text{Hz}$ mains pickup, its harmonics ($100\,\text{Hz}$, $150\,\text{Hz}$, etc.), and amplifier $1/f$ (\emph{flicker}) noise;
+        \item at \emph{high frequencies}, suppressing the region where real op-amps depart from ideal behavior (gain roll-off and phase shifts).
+    \end{itemize}
+\end{enumerate}
+
+% ============================================================================
+\section{Amplifier Architecture for Johnson Noise Measurements}
+% ============================================================================
+
+Figure~\ref{fig:block_diagram} shows the overall block diagram of the amplification and detection chain used to measure thermal noise across the test resistor $R$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm,
+    block/.style={rectangle, draw=primary, thick, fill=white, minimum height=1.2cm, text width=2.25cm, align=center, font=\small},
+    res/.style={rectangle, draw=accent, thick, fill=white, minimum height=1.0cm, minimum width=0.9cm, align=center, font=\small\bfseries}
+]
+    \node[res] (R) {$R$};
+    \node[block, right=of R] (diff) {Differential\\pre-amplifier};
+    \node[block, right=of diff] (bp) {Band-pass\\filter\\(BP)};
+    \node[block, right=of bp, text width=2.55cm] (noninv) {Non-inverting\\post-amplifier\\+ follower};
+    \node[block, right=of noninv] (rms) {RMS-to-DC\\converter};
+
+    \draw[->, >=Stealth, thick] (R) -- (diff);
+    \draw[->, >=Stealth, thick] (diff) -- (bp);
+    \draw[->, >=Stealth, thick] (bp) -- (noninv);
+    \draw[->, >=Stealth, thick] (noninv) -- (rms);
+\end{tikzpicture}
+\caption{Block diagram of the amplification and detection chain for measuring Johnson noise.}
+\label{fig:block_diagram}
+\end{figure}
+
+For a real amplifier with frequency-dependent transfer function $A(f) = A_{\text{pre}}(f)\,A_{\text{BP}}(f)\,A_{\text{post}}(f)$, the output mean-square voltage is obtained by integrating the white input noise weighted by $|A(f)|^2$, plus the intrinsic output noise $V_{0n}^2$ of the electronics:
+\begin{equation}
+    V_{\text{rms}}^2 = V_{0n}^2 + 4 k_B T R \int_0^{+\infty} |A(f)|^2\,df.
+\end{equation}
+
+The role of each block is summarized below:
+\begin{itemize}
+    \item \textbf{Differential pre-amplifier (first stage):} senses the noise voltage across $R$ with very high input impedance, rejects common-mode pickup on the leads, and provides the initial low-noise gain.
+    \item \textbf{Band-pass filter (BP):} selects a narrow frequency window $\Delta f$ free from low-frequency mains noise and high-frequency roll-off.
+    \item \textbf{Non-inverting post-amplifier + buffer (follower):} supplies the additional gain required to bring the signal into the optimal operating range of the detector and decouples the output impedance from the load.
+    \item \textbf{RMS-to-DC converter:} computes in real time the RMS value of the amplified noise signal, returning a DC voltage proportional to $V_{\text{rms}}$ measurable with an oscilloscope or digital voltmeter.
+\end{itemize}
+
+\subsection{Differential Instrumentation Amplifier}
+
+The first stage is implemented using a three-op-amp \textbf{instrumentation amplifier} (e.g., INA114), whose circuit schematic is shown in Figure~\ref{fig:inst_amp}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\small}]
+    % --- First stage: two input op-amps ---
+    \draw[thick, fill=white] (2.0, 2.2) -- (2.0, 3.6) -- (3.3, 2.9) -- cycle;
+    \node at (2.25, 3.25) {$+$};
+    \node at (2.25, 2.55) {$-$};
+
+    \draw[thick, fill=white] (2.0, -2.2) -- (2.0, -0.8) -- (3.3, -1.5) -- cycle;
+    \node at (2.25, -1.15) {$-$};
+    \node at (2.25, -1.85) {$+$};
+
+    % Inputs V- and V+
+    \draw[thick] (0.6, 3.25) -- (2.0, 3.25);
+    \filldraw[black] (0.6, 3.25) circle (1.8pt) node[left] {$V_-$};
+
+    \draw[thick] (0.6, -1.85) -- (2.0, -1.85);
+    \filldraw[black] (0.6, -1.85) circle (1.8pt) node[left] {$V_+$};
+
+    % Feedback network R, R', R
+    \draw[thick] (2.0, 2.55) -- (1.3, 2.55) -- (1.3, 1.55);
+    \draw[thick] (2.0, -1.15) -- (1.3, -1.15) -- (1.3, -0.15);
+
+    \draw[thick, fill=white] (1.08, 0.15) rectangle (1.52, 1.25);
+    \draw[thick] (1.3, 1.55) -- (1.3, 1.25);
+    \draw[thick] (1.3, 0.15) -- (1.3, -0.15);
+    \node[left] at (1.02, 0.7) {$R' = \dfrac{R}{K}$};
+
+    % Upper feedback R
+    \draw[thick] (3.3, 2.9) -- (4.3, 2.9);
+    \filldraw[black] (4.0, 2.9) circle (1.8pt) node[above] {$V_A$};
+    \draw[thick] (4.0, 2.9) -- (4.0, 1.75) -- (3.1, 1.75);
+    \draw[thick, fill=white] (2.1, 1.55) rectangle (3.1, 1.95);
+    \node[below] at (2.6, 1.53) {$R$};
+    \draw[thick] (2.1, 1.75) -- (1.3, 1.75);
+    \filldraw[black] (1.3, 1.75) circle (1.8pt);
+
+    % Lower feedback R
+    \draw[thick] (3.3, -1.5) -- (4.3, -1.5);
+    \filldraw[black] (4.0, -1.5) circle (1.8pt) node[below] {$V_B$};
+    \draw[thick] (4.0, -1.5) -- (4.0, -0.35) -- (3.1, -0.35);
+    \draw[thick, fill=white] (2.1, -0.55) rectangle (3.1, -0.15);
+    \node[above] at (2.6, -0.13) {$R$};
+    \draw[thick] (2.1, -0.35) -- (1.3, -0.35);
+    \filldraw[black] (1.3, -0.35) circle (1.8pt);
+
+    % --- Second stage: unity-gain subtractor ---
+    \draw[thick] (4.3, 2.9) -- (4.9, 2.9) -- (4.9, 1.1) -- (5.5, 1.1);
+    \draw[thick, fill=white] (5.5, 0.9) rectangle (6.5, 1.3);
+    \node[above] at (6.0, 1.32) {$R$};
+    \draw[thick] (6.5, 1.1) -- (7.5, 1.1);
+
+    \draw[thick] (4.3, -1.5) -- (4.9, -1.5) -- (4.9, 0.3) -- (5.5, 0.3);
+    \draw[thick, fill=white] (5.5, 0.1) rectangle (6.5, 0.5);
+    \node[below] at (6.0, 0.08) {$R$};
+    \draw[thick] (6.5, 0.3) -- (7.5, 0.3);
+
+    \draw[thick, fill=white] (7.5, 0.0) -- (7.5, 1.4) -- (8.8, 0.7) -- cycle;
+    \node at (7.75, 1.08) {$-$};
+    \node at (7.75, 0.32) {$+$};
+
+    % Subtractor feedback R
+    \filldraw[black] (7.0, 1.1) circle (1.8pt);
+    \draw[thick] (7.0, 1.1) -- (7.0, 2.35) -- (7.6, 2.35);
+    \draw[thick, fill=white] (7.6, 2.15) rectangle (8.6, 2.55);
+    \node[above] at (8.1, 2.57) {$R$};
+    \draw[thick] (8.6, 2.35) -- (9.3, 2.35) -- (9.3, 0.7);
+
+    % Ground resistor on + input
+    \filldraw[black] (7.0, 0.3) circle (1.8pt);
+    \draw[thick] (7.0, 0.3) -- (7.0, -0.4);
+    \draw[thick, fill=white] (6.8, -1.4) rectangle (7.2, -0.4);
+    \node[right] at (7.25, -0.9) {$R$};
+    \draw[thick] (7.0, -1.4) -- (7.0, -1.85);
+    \draw[thick] (6.7, -1.85) -- (7.3, -1.85);
+    \draw[thick] (6.82, -1.98) -- (7.18, -1.98);
+    \draw[thick] (6.93, -2.11) -- (7.07, -2.11);
+
+    % Output Vout
+    \draw[thick] (8.8, 0.7) -- (10.1, 0.7);
+    \filldraw[black] (9.3, 0.7) circle (1.8pt);
+    \filldraw[black] (10.1, 0.7) circle (1.8pt) node[right] {$V_{\text{out}} = V_B - V_A$};
+\end{tikzpicture}
+\caption{Circuit schematic of the three-op-amp instrumentation amplifier with gain controlled by the single resistor $R' = R/K$.}
+\label{fig:inst_amp}
+\end{figure}
+
+\subsection{Gain Derivation via the Superposition Principle}
+
+Assuming ideal operational amplifiers (zero input bias currents and virtual short circuit between the $+$ and $-$ terminals) and setting $R' = R / K$ (i.e., $K = R / R'$), we apply the \textbf{superposition principle} to obtain the intermediate outputs $V_A$ and $V_B$:
+
+\begin{enumerate}
+    \item \textbf{Contribution with $V_+ = 0$:}
+    The inverting input of the lower op-amp is at virtual ground ($0\,\text{V}$). Consequently, $R'$ is effectively grounded and the upper op-amp operates as a standard non-inverting amplifier:
+    \begin{equation}
+        V_A^- = \left(1 + \frac{R}{R'}\right) V_- = (1 + K) V_-.
+    \end{equation}
+    The current flowing through $R'$ from the upper node ($V_-$) to the lower node ($0\,\text{V}$) is $I = V_- / R'$. Since the lower op-amp draws no input current, this current flows entirely through the lower feedback resistor $R$ toward $V_B^-$:
+    \begin{equation}
+        V_B^- = 0 - R I = -\frac{R}{R'} V_- = -K V_-.
+    \end{equation}
+
+    \item \textbf{Contribution with $V_- = 0$:}
+    By symmetry, exchanging the roles of the two inputs immediately gives:
+    \begin{equation}
+        V_A^+ = -K V_+, \qquad V_B^+ = (1 + K) V_+.
+    \end{equation}
+\end{enumerate}
+
+Summing the two contributions gives the total intermediate node voltages:
+\begin{align}
+    V_A &= V_A^- + V_A^+ = (1 + K) V_- - K V_+, \\
+    V_B &= V_B^- + V_B^+ = (1 + K) V_+ - K V_-.
+\end{align}
+Finally, the unity-gain difference amplifier (all resistors equal to $R$) computes $V_{\text{out}} = V_B - V_A$:
+\begin{equation}
+    V_{\text{out}} = \bigl[(1 + K) V_+ - K V_-\bigr] - \bigl[(1 + K) V_- - K V_+\bigr] = (1 + 2K)(V_+ - V_-).
+\end{equation}
+Substituting $K = R / R'$ yields the differential gain:
+\begin{equation}
+    \boxed{V_{\text{out}} = \left(1 + \frac{2R}{R'}\right)(V_+ - V_-).}
+\end{equation}
+In the INA114 integrated circuit, the internal resistors are $R = 25\,\text{k}\Omega$ and the external gain resistor is $R' = R_{\text{gain}}$. Owing to the finite gain--bandwidth product of the op-amps, the magnitude response behaves as a first-order low-pass filter:
+\begin{equation}
+    |A_{\text{pre}}(f)| = \frac{A_{\text{pre}}^0}{\sqrt{1 + (f/f_{\text{pre}})^2}}.
+\end{equation}
+
+This topology is ideal for Johnson noise measurements because it provides:
+\begin{itemize}
+    \item \textbf{Very high input impedance} at both $V_+$ and $V_-$ (fed directly into non-inverting terminals), avoiding loading of the test resistor $R$;
+    \item \textbf{High common-mode rejection ratio (CMRR):} any identical disturbance on both inputs ($V_+ = V_- = V_{\text{cm}}$) passes through the first stage with unity gain ($V_A = V_B = V_{\text{cm}}$) and is cancelled by the subtractor;
+    \item \textbf{Single-resistor gain adjustment:} varying $R'$ tunes the differential gain without perturbing the resistor matching of the output bridge.
+\end{itemize}
+
+\subsection{Active Band-Pass Filter Stage}
+
+The second block consists of two cascaded sub-stages whose circuit schematic is shown in Figure~\ref{fig:bp_filter} (typically built with a dual low-offset op-amp such as the AD708):
+\begin{enumerate}
+    \item An \textbf{inverting amplifier} with input resistor $R_1$ and feedback resistor $R_2$, providing a frequency-independent voltage gain (within the op-amp bandwidth):
+    \begin{equation}
+        A_{\text{inv}} = -\frac{R_2}{R_1}.
+    \end{equation}
+    \item A second-order \textbf{multiple-feedback (MFB) active band-pass filter}, composed of resistors $R_3$, $R_4$, $R_5$ and equal capacitors $C_1 = C_2 = C$ (with $R_3$ connecting the input to an intermediate node $V_x$, $R_4$ from $V_x$ to ground, $C_1$ from $V_x$ to the inverting input, $C_2$ from $V_x$ to the output $V_{\text{out}}$, and $R_5$ from the inverting input to $V_{\text{out}}$).
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.88, every node/.style={font=\small}]
+    % --- First sub-stage: inverting amplifier ---
+    \filldraw[black] (0.0, 1.0) circle (1.8pt) node[left] {$V_{\text{in}}$};
+    \draw[thick] (0.0, 1.0) -- (0.6, 1.0);
+    \draw[thick, fill=white] (0.6, 0.8) rectangle (1.6, 1.2);
+    \node[above] at (1.1, 1.22) {$R_1$};
+    \draw[thick] (1.6, 1.0) -- (2.4, 1.0);
+
+    % Op-amp 1 (Inverting stage)
+    \draw[thick, fill=white] (2.4, 0.0) -- (2.4, 1.4) -- (3.6, 0.7) -- cycle;
+    \node at (2.65, 1.02) {$-$};
+    \node at (2.65, 0.38) {$+$};
+
+    % Ground on + input of OA1
+    \draw[thick] (2.4, 0.38) -- (2.0, 0.38) -- (2.0, -0.35);
+    \draw[thick] (1.72, -0.35) -- (2.28, -0.35);
+    \draw[thick] (1.83, -0.47) -- (2.17, -0.47);
+    \draw[thick] (1.93, -0.59) -- (2.07, -0.59);
+
+    % Feedback resistor R2
+    \filldraw[black] (2.0, 1.0) circle (1.8pt);
+    \draw[thick] (2.0, 1.0) -- (2.0, 2.2) -- (2.5, 2.2);
+    \draw[thick, fill=white] (2.5, 2.0) rectangle (3.5, 2.4);
+    \node[above] at (3.0, 2.42) {$R_2$};
+    \draw[thick] (3.5, 2.2) -- (4.0, 2.2) -- (4.0, 0.7);
+
+    % --- Second sub-stage: MFB band-pass filter ---
+    \draw[thick] (3.6, 0.7) -- (4.5, 0.7);
+    \filldraw[black] (4.0, 0.7) circle (1.8pt);
+
+    % Input resistor R3
+    \draw[thick, fill=white] (4.5, 0.5) rectangle (5.5, 0.9);
+    \node[above] at (5.0, 0.92) {$R_3$};
+    \draw[thick] (5.5, 0.7) -- (6.2, 0.7);
+
+    % Intermediate node Vx
+    \filldraw[black] (6.2, 0.7) circle (1.8pt) node[above left] {$V_x$};
+
+    % Resistor R4 to ground
+    \draw[thick] (6.2, 0.7) -- (6.2, 0.0);
+    \draw[thick, fill=white] (6.0, -1.0) rectangle (6.4, 0.0);
+    \node[left] at (5.96, -0.5) {$R_4$};
+    \draw[thick] (6.2, -1.0) -- (6.2, -1.4);
+    \draw[thick] (5.92, -1.4) -- (6.48, -1.4);
+    \draw[thick] (6.03, -1.52) -- (6.37, -1.52);
+    \draw[thick] (6.13, -1.64) -- (6.27, -1.64);
+
+    % Capacitor C1 from Vx to OA2 inverting input
+    \draw[thick] (6.2, 0.7) -- (7.15, 0.7);
+    \draw[very thick] (7.15, 0.42) -- (7.15, 0.98);
+    \draw[very thick] (7.35, 0.42) -- (7.35, 0.98);
+    \node[below] at (7.25, 0.38) {$C_1$};
+    \draw[thick] (7.35, 0.7) -- (8.8, 0.7);
+
+    % Op-amp 2 (MFB filter)
+    \draw[thick, fill=white] (8.8, -0.3) -- (8.8, 1.1) -- (10.0, 0.4) -- cycle;
+    \node at (9.05, 0.72) {$-$};
+    \node at (9.05, 0.08) {$+$};
+
+    % Ground on + input of OA2
+    \draw[thick] (8.8, 0.08) -- (8.4, 0.08) -- (8.4, -0.65);
+    \draw[thick] (8.12, -0.65) -- (8.68, -0.65);
+    \draw[thick] (8.23, -0.77) -- (8.57, -0.77);
+    \draw[thick] (8.33, -0.89) -- (8.47, -0.89);
+
+    % Inner feedback resistor R5
+    \filldraw[black] (8.2, 0.7) circle (1.8pt);
+    \draw[thick] (8.2, 0.7) -- (8.2, 1.9) -- (8.8, 1.9);
+    \draw[thick, fill=white] (8.8, 1.7) rectangle (9.8, 2.1);
+    \node[above] at (9.3, 2.12) {$R_5$};
+    \draw[thick] (9.8, 1.9) -- (10.5, 1.9) -- (10.5, 0.4);
+
+    % Outer feedback capacitor C2
+    \draw[thick] (6.2, 0.7) -- (6.2, 3.0) -- (8.45, 3.0);
+    \draw[very thick] (8.45, 2.72) -- (8.45, 3.28);
+    \draw[very thick] (8.65, 2.72) -- (8.65, 3.28);
+    \node[above] at (8.55, 3.30) {$C_2$};
+    \draw[thick] (8.65, 3.0) -- (10.9, 3.0) -- (10.9, 0.4);
+
+    % Output Vout
+    \draw[thick] (10.0, 0.4) -- (11.6, 0.4);
+    \filldraw[black] (10.5, 0.4) circle (1.8pt);
+    \filldraw[black] (10.9, 0.4) circle (1.8pt);
+    \filldraw[black] (11.6, 0.4) circle (1.8pt) node[right] {$V_{\text{out}}$};
+
+    % Stage labels
+    \draw[dashed, muted] (0.4, -1.9) rectangle (4.2, 2.85);
+    \node[below, muted, font=\footnotesize] at (2.3, -1.92) {Inverting stage};
+    \draw[dashed, muted] (4.35, -1.9) rectangle (11.15, 3.8);
+    \node[below, muted, font=\footnotesize] at (7.75, -1.92) {MFB band-pass filter ($C_1 = C_2 = C$)};
+\end{tikzpicture}
+\caption{Circuit schematic of the active band-pass filter block, consisting of an inverting amplifier ($R_1, R_2$) followed by a second-order multiple-feedback (MFB) band-pass filter ($R_3, R_4, R_5, C_1, C_2$).}
+\label{fig:bp_filter}
+\end{figure}
+
+Assuming an ideal op-amp (so that the inverting terminal is at virtual ground, $V_- = 0$), we apply Kirchhoff's Current Law (KCL) in the Laplace domain ($s = j\omega = j 2\pi f$):
+\begin{itemize}
+    \item At the inverting input ($V_- = 0$):
+    \begin{equation}
+        s C V_x + \frac{V_{\text{out}}}{R_5} = 0 \quad \Longrightarrow \quad V_x = -\frac{V_{\text{out}}}{s R_5 C}.
+        \label{eq:mfb_vx}
+    \end{equation}
+    \item At the intermediate node $V_x$, defining $R_{34} \equiv R_3 \parallel R_4 = \frac{R_3 R_4}{R_3 + R_4}$:
+    \begin{equation}
+        \frac{V_{\text{in}} - V_x}{R_3} = \frac{V_x}{R_4} + s C V_x + s C (V_x - V_{\text{out}})
+        \quad \Longrightarrow \quad
+        \frac{V_{\text{in}}}{R_3} = V_x \left(\frac{1}{R_{34}} + 2 s C\right) - s C V_{\text{out}}.
+    \end{equation}
+\end{itemize}
+Substituting \eqref{eq:mfb_vx} into the second relation yields:
+\begin{equation}
+    \frac{V_{\text{in}}}{R_3} = -V_{\text{out}} \left(\frac{1}{s R_{34} R_5 C} + \frac{2}{R_5} + s C\right),
+\end{equation}
+from which the transfer function of the MFB filter follows immediately:
+\begin{equation}
+    H_{\text{MFB}}(s) = \frac{V_{\text{out}}}{V_{\text{in}}} = -\frac{\dfrac{1}{R_3 C}\,s}{s^2 + \dfrac{2}{R_5 C}\,s + \dfrac{1}{R_{34} R_5 C^2}}.
+\end{equation}
+Comparing this expression with the canonical second-order band-pass form
+\begin{equation}
+    H_{\text{MFB}}(s) = -A_{\text{MFB}}^0\,\frac{(\omega_0 / Q)\,s}{s^2 + (\omega_0 / Q)\,s + \omega_0^2},
+\end{equation}
+we extract the ideal center frequency $f_{\text{BP}} = \omega_0 / (2\pi)$, $-3\,\text{dB}$ bandwidth $\Delta f = f_2 - f_1$, quality factor $Q = f_{\text{BP}}/\Delta f$, and mid-band gain:
+\begin{align}
+    f_{\text{BP}} &= \frac{1}{2\pi \sqrt{R_{34} R_5}\,C}, &
+    \Delta f &= \frac{1}{\pi R_5 C}, \\
+    Q &= \frac{1}{2}\sqrt{\frac{R_5}{R_{34}}}, &
+    A_{\text{MFB}}^0 &= \frac{R_5}{2 R_3}.
+\end{align}
+Including the preceding inverting stage, the overall mid-band gain of the band-pass block is $A_{\text{BP}}^0 = \frac{R_2}{R_1}\frac{R_5}{2 R_3}$, and its magnitude response is:
+\begin{equation}
+    |A_{\text{BP}}(f)| = \frac{A_{\text{BP}}^0}{\sqrt{1 + Q^2\bigl(f/f_{\text{BP}} - f_{\text{BP}}/f\bigr)^2}}.
+\end{equation}
+\emph{Real op-amp note:} if the op-amp open-loop gain $A_{\text{OL}}(f_{\text{BP}}) \approx \text{GBW}/f_{\text{BP}}$ is comparable to $2Q^2$, finite-bandwidth effects depress the measured peak gain $A_{\text{BP}}^0$, shift $f_{\text{BP}}$ downward, and reduce the effective quality factor $Q$.
+
+\subsection{Non-Inverting Post-Amplifier and Output Buffer}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\small}]
+    % --- First sub-stage: non-inverting amplifier ---
+    \filldraw[black] (0.0, 1.12) circle (1.8pt) node[left] {$V_{\text{in}}$};
+    \draw[thick] (0.0, 1.12) -- (1.8, 1.12);
+
+    % Op-amp 1 (Non-inverting stage)
+    \draw[thick, fill=white] (1.8, 0.1) -- (1.8, 1.5) -- (3.1, 0.8) -- cycle;
+    \node at (2.05, 1.12) {$+$};
+    \node at (2.05, 0.48) {$-$};
+
+    % Feedback divider R6, R7
+    \draw[thick] (1.8, 0.48) -- (1.1, 0.48) -- (1.1, -0.35);
+    \filldraw[black] (1.1, -0.35) circle (1.8pt);
+
+    % R6 to ground
+    \draw[thick] (1.1, -0.35) -- (1.1, -0.65);
+    \draw[thick, fill=white] (0.9, -1.65) rectangle (1.3, -0.65);
+    \node[left] at (0.86, -1.15) {$R_6$};
+    \draw[thick] (1.1, -1.65) -- (1.1, -2.05);
+    \draw[thick] (0.82, -2.05) -- (1.38, -2.05);
+    \draw[thick] (0.93, -2.17) -- (1.27, -2.17);
+    \draw[thick] (1.03, -2.29) -- (1.17, -2.29);
+
+    % R7 feedback resistor
+    \draw[thick] (1.1, -0.35) -- (1.9, -0.35);
+    \draw[thick, fill=white] (1.9, -0.55) rectangle (2.9, -0.15);
+    \node[below] at (2.4, -0.57) {$R_7$};
+    \draw[thick] (2.9, -0.35) -- (3.8, -0.35) -- (3.8, 0.8);
+
+    % --- Second sub-stage: voltage follower (unity-gain buffer) ---
+    \draw[thick] (3.1, 0.8) -- (5.8, 0.8);
+    \filldraw[black] (3.8, 0.8) circle (1.8pt);
+
+    % Op-amp 2 (Voltage follower)
+    \draw[thick, fill=white] (5.8, 0.4) -- (5.8, 1.8) -- (7.1, 1.1) -- cycle;
+    \node at (6.05, 0.8) {$+$};
+    \node at (6.05, 1.42) {$-$};
+
+    % Unity feedback loop
+    \draw[thick] (5.8, 1.42) -- (5.2, 1.42) -- (5.2, 2.25) -- (7.7, 2.25) -- (7.7, 1.1);
+
+    % Output Vout
+    \draw[thick] (7.1, 1.1) -- (8.5, 1.1);
+    \filldraw[black] (7.7, 1.1) circle (1.8pt);
+    \filldraw[black] (8.5, 1.1) circle (1.8pt) node[right] {$V_{\text{out}}$};
+
+    % Stage labels
+    \draw[dashed, muted] (0.35, -2.5) rectangle (4.15, 2.0);
+    \node[below, muted, font=\footnotesize] at (2.25, -2.52) {Non-inverting amplifier};
+    \draw[dashed, muted] (4.85, -0.2) rectangle (8.0, 2.55);
+    \node[below, muted, font=\footnotesize] at (6.42, -0.22) {Voltage follower};
+\end{tikzpicture}
+\caption{Circuit schematic of the post-amplifier block, consisting of a non-inverting gain stage ($R_6, R_7$) cascaded with a unity-gain voltage follower.}
+\label{fig:post_amp}
+\end{figure}
+The third block provides (as shown in Figure~\ref{fig:post_amp}) the final voltage amplification before the RMS-to-DC converter and comprises two cascaded op-amp stages:
+\begin{enumerate}
+    \item \textbf{Non-inverting amplifier:} the input signal is applied to the non-inverting terminal, while a resistive voltage divider ($R_6$ to ground, $R_7$ in feedback) feeds back a fraction $\beta = \frac{R_6}{R_6 + R_7}$ of the output to the inverting terminal. Under the virtual short-circuit condition ($V_- = V_{\text{in}}$):
+    \begin{equation}
+        V_{\text{in}} = V_{\text{out}} \frac{R_6}{R_6 + R_7}
+        \quad \Longrightarrow \quad
+        A_{\text{post}}^0 = \frac{V_{\text{out}}}{V_{\text{in}}} = 1 + \frac{R_7}{R_6}.
+    \end{equation}
+    Accounting for the finite gain--bandwidth product $\text{GBW}$ of the op-amp, this stage exhibits a first-order low-pass response:
+    \begin{equation}
+        |A_{\text{post}}(f)| = \frac{A_{\text{post}}^0}{\sqrt{1 + (f / f_{\text{post}})^2}}, \qquad f_{\text{post}} \approx \frac{\text{GBW}}{A_{\text{post}}^0}.
+    \end{equation}
+    \item \textbf{Voltage follower (unity-gain buffer):} connected with $100\%$ negative feedback ($V_{\text{out}} = V_{\text{in}}$, $A = 1$). Its purpose is to provide a very low output impedance and decouple the post-amplifier gain stage from the input impedance of the subsequent RMS-to-DC converter (AD736).
+\end{enumerate}
+
+In the ideal limit $f_{\text{BP}} \ll f_{\text{pre}}, f_{\text{post}}$, the bandwidth integral of the cascaded chain admits the closed-form approximation:
+\begin{equation}
+    \int_0^{+\infty} |A(f)|^2\,df \simeq \frac{\pi}{2}\bigl(A_{\text{pre}}^0 A_{\text{BP}}^0 A_{\text{post}}^0\bigr)^2 \Delta f = \frac{\pi}{2Q}\bigl(A_{\text{pre}}^0 A_{\text{BP}}^0 A_{\text{post}}^0\bigr)^2 f_{\text{BP}}.
+\end{equation}
+When $f_{\text{BP}}$ is not negligible compared to $f_{\text{pre}}$ or $f_{\text{post}}$, the analytical formula slightly overestimates the true integral, and direct numerical integration of the measured Bode curves is preferred.
+
+\end{document}
