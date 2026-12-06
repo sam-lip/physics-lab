@@ -17,7 +17,7 @@ Each experiment is self-contained inside a numbered folder following this layout
 
 | # | Experiment | Theory | Report | Code | Key Result |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| 06 | Thermal (Johnson–Nyquist) Noise & Measurement of $k_B$ | [PDF](06_johnson-noise-boltzmann/theory/johnson_noise_theory.pdf) | [PDF](06_johnson-noise-boltzmann/report/report_exp06.pdf) | [Scripts](06_johnson-noise-boltzmann/analysis/) | $k_B = (1.33 \pm 0.08) \times 10^{-23}\,\text{J/K}$ ($0.56\,\sigma$) |
+| 06 | Thermal (Johnson–Nyquist) Noise & Measurement of $k_B$ | [PDF](johnson-noise-boltzmann/theory/johnson_noise_theory.pdf) | [PDF](johnson-noise-boltzmann/report/report_Boltzmann.pdf) | [Scripts](johnson-noise-boltzmann/analysis/) | $k_B = (1.33 \pm 0.08) \times 10^{-23}\,\text{J/K}$ ($0.56\,\sigma$) |
 
 ## Requirements
 
